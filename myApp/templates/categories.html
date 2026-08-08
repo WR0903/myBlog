@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+
+{% block title %}文章目录 · {{ blog_author }}的博客{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ===== HERO ===== */
+  .categories-hero {
+    background: linear-gradient(135deg, #5a3e2b 0%, #8a6a4a 50%, #c4956a 100%);
+    color: #fff;
+    padding: 3.5rem 0 2.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .categories-hero::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -8%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+
+  .categories-hero-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .categories-hero-subtitle {
+    font-size: 0.95rem;
+    opacity: 0.82;
+    margin-bottom: 0;
+  }
+
+  /* ===== 分类统计条 ===== */
+  .category-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .category-stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #fffdf9;
+    border: 1px solid #e8d9cc;
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    color: #5a3e30;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .category-stat-badge:hover {
+    background: #fef3ec;
+    border-color: #f0c4a0;
+    color: #c2714f;
+    transform: translateY(-1px);
+  }
+
+  .category-stat-badge .badge-count {
+    background: #c2714f;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 50px;
+    padding: 0.1rem 0.5rem;
+    min-width: 22px;
+    text-align: center;
+  }
+
+  /* ===== 分类区块 ===== */
+  .category-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid #e8d9cc;
+  }
+
+  .category-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .category-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #3d2b1f;
+    margin: 0;
+  }
+
+  .category-count {
+    font-size: 0.8rem;
+    color: #b08070;
+    font-weight: 400;
+  }
+
+  /* ===== 文章条目 ===== */
+  .category-blog-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: #fffdf9;
+    border: 1px solid #e8d9cc;
+    border-radius: 10px;
+    margin-bottom: 0.7rem;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .category-blog-item:hover {
+    box-shadow: 0 4px 16px rgba(194,113,79,0.12);
+    transform: translateX(4px);
+    border-color: #f0c4a0;
+  }
+
+  .blog-item-id {
+    background: #fef3ec;
+    color: #c2714f;
+    font-size: 0.72rem;
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .blog-item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .blog-item-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #3d2b1f;
+    margin-bottom: 0.15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .blog-item-meta {
+    font-size: 0.78rem;
+    color: #b08070;
+  }
+
+  .blog-item-arrow {
+    color: #d4b8a0;
+    font-size: 0.85rem;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .category-blog-item:hover .blog-item-arrow {
+    color: #c2714f;
+    transform: translateX(3px);
+  }
+
+  /* ===== 返回按钮 ===== */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #8a6a56;
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 0.45rem 1rem;
+    border: 1px solid #e8d9cc;
+    border-radius: 8px;
+    background: #fffdf9;
+    transition: all 0.2s;
+    margin-top: 1rem;
+  }
+
+  .back-btn:hover {
+    color: #c2714f;
+    border-color: #f0c4a0;
+    background: #fef3ec;
+  }
+
+  /* ===== 空状态 ===== */
+  .empty-categories {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #b08070;
+  }
+
+  .empty-categories i {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.4;
+  }
+
+  @media (max-width: 768px) {
+    .categories-hero-title { font-size: 1.6rem; }
+    .category-header { flex-wrap: wrap; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="categories-hero">
+  <div class="container">
+    <h1 class="categories-hero-title"><i class="fas fa-bookmark me-2 opacity-75"></i>文章目录</h1>
+    <p class="categories-hero-subtitle">按分类浏览所有文章</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+
+      {% if categories_data %}
+        <!-- 分类统计标签 -->
+        <div class="category-stats">
+          {% for cat in categories_data %}
+            <a href="#category-{{ loop.index }}" class="category-stat-badge">
+              <i class="fas fa-tag"></i>
+              {{ cat.name }}
+              <span class="badge-count">{{ cat.count }}</span>
+            </a>
+          {% endfor %}
+        </div>
+
+        <!-- 分类列表 -->
+        {% for cat in categories_data %}
+          <div class="category-section" id="category-{{ loop.index }}">
+            <div class="category-header">
+              <div class="category-icon" style="background: linear-gradient(135deg, #c2714f, #e8a87c);">
+                <i class="fas fa-folder"></i>
+              </div>
+              <div>
+                <h3 class="category-name">{{ cat.name }}</h3>
+                <span class="category-count">{{ cat.count }} 篇文章</span>
+              </div>
+            </div>
+
+            {% for blog in cat.blogs %}
+              <a href="{{ url_for('myBlog.showBlog', blog_id=blog.id) }}" class="category-blog-item">
+                <span class="blog-item-id">{{ blog.id }}</span>
+                <div class="blog-item-info">
+                  <div class="blog-item-title">{{ blog.title }}</div>
+                  <div class="blog-item-meta">
+                    <i class="fas fa-bookmark me-1"></i>文章 #{{ blog.id }}
+                  </div>
+                </div>
+                <i class="fas fa-chevron-right blog-item-arrow"></i>
+              </a>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-categories">
+          <i class="fas fa-folder-open"></i>
+          <h4 class="mt-2 mb-1" style="color:#8a6a56;">还没有分类</h4>
+          <p class="mb-0">暂无文章，分类目录为空</p>
+        </div>
+      {% endif %}
+
+      <a href="{{ url_for('index.home') }}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> 返回首页
+      </a>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

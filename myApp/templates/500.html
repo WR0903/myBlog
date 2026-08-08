@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}服务器错误 · {{ blog_author }}的博客{% endblock %}
+
+{% block extra_css %}
+<style>
+  .error-wrapper {
+    min-height: calc(100vh - 64px - 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+
+  .error-code {
+    font-size: 7rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #c2714f, #e8a87c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .error-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #3d2b1f;
+    margin-bottom: 0.8rem;
+  }
+
+  .error-desc {
+    color: #8a6a56;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .btn-home {
+    background: linear-gradient(135deg, #c2714f, #d4956a);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 2rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 14px rgba(194,113,79,0.3);
+    transition: all 0.2s;
+  }
+
+  .btn-home:hover {
+    background: linear-gradient(135deg, #a85a3a, #c2714f);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(194,113,79,0.4);
+    transform: translateY(-1px);
+  }
+
+  .error-illustration {
+    font-size: 5rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.15;
+  }
+
+  @media (max-width: 576px) {
+    .error-code { font-size: 4rem; }
+    .error-illustration { font-size: 3.5rem; }
+    .error-title { font-size: 1.2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-wrapper">
+  <div>
+    <div class="error-illustration">
+      <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <div class="error-code">500</div>
+    <h2 class="error-title">服务器内部错误</h2>
+    <p class="error-desc">抱歉，服务器遇到了问题，请稍后再试。</p>
+    <a href="{{ url_for('index.home') }}" class="btn-home">
+      <i class="fas fa-home"></i> 返回首页
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{
+  "name": "游戏服务器开发博客",
+  "short_name": "博客",
+  "description": "记录思考，分享知识，留存时光",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf6ee",
+  "theme_color": "#c2714f",
+  "icons": [
+    {
+      "src": "/static/assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/static/assets/img/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}

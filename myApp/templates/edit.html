@@ -1,0 +1,786 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑文章 · {{ blog_author }}的博客{% endblock %}
+
+{% block extra_css %}
+<style>
+  .editor-header {
+    background: linear-gradient(135deg, #7c4a2d, #c2714f);
+    color: #fff;
+    padding: 2rem 0 1.5rem;
+    margin-bottom: 0;
+  }
+
+  .editor-header h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .editor-header .editor-header-meta {
+    font-size: 0.82rem;
+    opacity: 0.75;
+    margin-top: 0.3rem;
+  }
+
+  /* ===== 全宽编辑器布局 ===== */
+  .editor-page {
+    padding: 1.5rem 0 3rem;
+    background: var(--bg);
+    flex: 1;
+  }
+
+  /* 顶部元信息栏 */
+  .editor-meta-bar {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(194,113,79,0.06);
+  }
+
+  .editor-meta-bar .meta-field {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .editor-meta-bar .meta-field-full {
+    flex: 0 0 100%;
+  }
+
+  .editor-meta-bar .meta-field-narrow {
+    flex: 0 0 auto;
+    min-width: 120px;
+  }
+
+  .form-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #7c4a2d;
+    margin-bottom: 0.3rem;
+  }
+
+  .form-control {
+    border: 1.5px solid #e8d9cc;
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #fdf6ee;
+    color: #3d2b1f;
+  }
+
+  .form-control:focus {
+    border-color: #c2714f;
+    box-shadow: 0 0 0 3px rgba(194,113,79,0.12);
+    background: #fffdf9;
+  }
+
+  /* 分类标签选择 */
+  .category-tags-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .category-tag-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #8a6a56;
+    background: #fef3ec;
+    border: 1.5px solid #e8d9cc;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .category-tag-btn:hover {
+    color: #c2714f;
+    background: #fdeee4;
+    border-color: #f0c4a0;
+  }
+
+  .category-tag-btn.active {
+    color: #fff;
+    background: #c2714f;
+    border-color: #c2714f;
+  }
+
+  /* 隐藏开关 */
+  .form-check-input:checked {
+    background-color: #c2714f;
+    border-color: #c2714f;
+  }
+  .form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(194,113,79,0.15);
+    border-color: #c2714f;
+  }
+
+  /* ===== Markdown 编辑器 ===== */
+  .md-editor-wrap {
+    border: 1.5px solid #e8d9cc;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fdf6ee;
+    /* 高度自适应视窗 */
+    height: calc(100vh - 300px);
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .md-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 0.4rem 0.6rem;
+    background: #f5ebe0;
+    border-bottom: 1px solid #e8d9cc;
+    flex-shrink: 0;
+  }
+
+  .md-toolbar button {
+    background: none;
+    border: none;
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7c4a2d;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .md-toolbar button:hover {
+    background: #e8d9cc;
+    color: #c2714f;
+  }
+
+  .md-toolbar .sep {
+    width: 1px;
+    background: #dcc8b4;
+    margin: 4px 4px;
+    border: none;
+    padding: 0;
+    cursor: default;
+  }
+
+  .md-toolbar .sep:hover { background: #dcc8b4; }
+
+  .md-toolbar button[title="上传本地图片"] {
+    color: #c2714f;
+  }
+
+  .md-edit-area.drag-over textarea {
+    background: #fef3ec !important;
+    outline: 2px dashed #c2714f;
+    outline-offset: -4px;
+  }
+
+  .md-tab-btns {
+    margin-left: auto;
+    display: flex;
+    gap: 2px;
+  }
+
+  .md-tab-btns button {
+    font-size: 0.72rem;
+    width: auto;
+    padding: 0 0.55rem;
+    font-weight: 600;
+  }
+
+  .md-tab-btns button.active {
+    background: #c2714f;
+    color: #fff;
+  }
+
+  .md-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .md-edit-area {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ===== 行号 ===== */
+  .line-numbers {
+    width: 3.5em;
+    padding: 0.8rem 0.3rem 0.8rem 0.5rem;
+    text-align: right;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: #b08070;
+    background: #f5ebe0;
+    border-right: 1px solid #e8d9cc;
+    user-select: none;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .md-body textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 0.8rem 1rem;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    background: #fdf6ee;
+    color: #3d2b1f;
+    tab-size: 2;
+  }
+
+  .md-body textarea:focus {
+    background: #fffdf9;
+  }
+
+  .md-divider {
+    width: 1px;
+    background: #e8d9cc;
+    flex-shrink: 0;
+  }
+
+  .md-preview {
+    flex: 1;
+    padding: 0.8rem 1.2rem;
+    overflow-y: auto;
+    background: #fffdf9;
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: #3d2b1f;
+  }
+
+  /* 预览区 Markdown 排版 */
+  .md-preview h1, .md-preview h2, .md-preview h3,
+  .md-preview h4, .md-preview h5, .md-preview h6 {
+    font-family: 'Noto Serif SC', serif;
+    color: #3d2b1f;
+    margin: 1.2em 0 0.5em;
+    font-weight: 700;
+  }
+
+  .md-preview h1 { font-size: 1.5rem; border-bottom: 2px solid #e8d9cc; padding-bottom: 0.3rem; }
+  .md-preview h2 { font-size: 1.3rem; border-bottom: 1px solid #e8d9cc; padding-bottom: 0.25rem; }
+  .md-preview h3 { font-size: 1.1rem; }
+
+  .md-preview p { margin: 0.6em 0; }
+
+  .md-preview code {
+    background: #fef3ec;
+    color: #c2714f;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-family: 'Consolas', 'Monaco', monospace;
+  }
+
+  .md-preview pre {
+    background: #2d2013;
+    color: #f0dcc8;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 0.8em 0;
+  }
+
+  .md-preview pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: 0.85rem;
+  }
+
+  .md-preview blockquote {
+    border-left: 3px solid #c2714f;
+    margin: 0.8em 0;
+    padding: 0.5rem 1rem;
+    background: #fef3ec;
+    color: #7c4a2d;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .md-preview img { max-width: 100%; border-radius: 8px; margin: 0.5em 0; }
+  .md-preview table { border-collapse: collapse; width: 100%; margin: 0.8em 0; }
+  .md-preview th, .md-preview td { border: 1px solid #e8d9cc; padding: 0.5rem 0.8rem; font-size: 0.88rem; }
+  .md-preview th { background: #f5ebe0; font-weight: 600; }
+  .md-preview ul, .md-preview ol { padding-left: 1.5em; }
+  .md-preview li { margin: 0.25em 0; }
+  .md-preview hr { border: none; border-top: 1px solid #e8d9cc; margin: 1.2em 0; }
+  .md-preview a { color: #c2714f; text-decoration: underline; }
+
+  .md-preview .empty-hint {
+    color: #cbb8a8;
+    font-style: italic;
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  /* ===== 底部操作栏 ===== */
+  .editor-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 1rem 0 0;
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, #c2714f, #d4956a);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.6rem 1.8rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(194,113,79,0.3);
+    transition: all 0.2s;
+  }
+
+  .btn-submit:hover {
+    background: linear-gradient(135deg, #a85a3a, #c2714f);
+    box-shadow: 0 6px 20px rgba(194,113,79,0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-cancel {
+    background: #fdf6ee;
+    color: #8a6a56;
+    border: 1px solid #e8d9cc;
+    border-radius: 10px;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn-cancel:hover {
+    background: #e8d9cc;
+    color: #5a3e30;
+  }
+
+  .editor-tip {
+    font-size: 0.75rem;
+    color: #b08070;
+    margin-top: 0.3rem;
+  }
+
+  .editor-tip i { color: #c2714f; }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 992px) {
+    .md-body { flex-direction: column; }
+    .md-divider { width: 100%; height: 1px; }
+    .md-preview { max-height: 350px; }
+    .md-editor-wrap { height: auto; min-height: 350px; }
+  }
+
+  @media (max-width: 768px) {
+    .editor-meta-bar { flex-direction: column; gap: 0.6rem; }
+    .editor-meta-bar .meta-field { min-width: 100%; }
+    .container-fluid { padding: 0 1rem !important; }
+    .editor-header .container-fluid { padding: 0 1rem !important; }
+    .editor-tip { display: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="editor-header">
+  <div class="container-fluid" style="max-width:1400px;padding:0 2rem;">
+    <h1><i class="fas fa-edit me-2 opacity-75"></i>编辑文章</h1>
+    <div class="editor-header-meta">
+      <i class="fas fa-save me-1"></i>Ctrl+S 快捷保存 · <i class="fas fa-image me-1"></i>支持拖拽/粘贴上传图片 · <i class="fas fa-eye me-1"></i>分栏实时预览
+    </div>
+  </div>
+</div>
+
+<div class="editor-page">
+  <div class="container-fluid" style="max-width:1400px;padding:0 2rem;">
+    <form method="post">
+      <!-- 元信息栏 -->
+      <div class="editor-meta-bar">
+        <div class="meta-field meta-field-full">
+          <label class="form-label">标题</label>
+          <input type="text" class="form-control" placeholder="文章标题"
+                 name="title" value="{{ blog.title }}" maxlength="60" required>
+        </div>
+        <div class="meta-field meta-field-full">
+          <label class="form-label">分类</label>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="category-tags-select">
+              {% for cat in categories %}
+                <button type="button" class="category-tag-btn {% if blog.category == cat %}active{% endif %}" data-value="{{ cat }}">{{ cat }}</button>
+              {% endfor %}
+            </div>
+            <input type="text" class="form-control category-custom-input" placeholder="自定义分类"
+                   name="category" maxlength="30" value="{{ blog.category or '未分类' }}" style="max-width:140px;">
+          </div>
+        </div>
+        <div class="meta-field-narrow">
+          <label class="form-label">状态</label>
+          <div class="form-check form-switch" style="padding-left:2.5em;">
+            <input class="form-check-input" type="checkbox" id="hiddenSwitch" name="hidden"
+                   {% if blog.hidden %}checked{% endif %}
+                   style="width:2.6em;height:1.35em;cursor:pointer;">
+            <label class="form-check-label" for="hiddenSwitch" style="cursor:pointer;font-size:0.82rem;color:#8a6a56;">
+              <i class="fas fa-eye-slash me-1"></i>隐藏
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Markdown 编辑器 -->
+      <div class="md-editor-wrap">
+        <!-- 工具栏 -->
+        <div class="md-toolbar">
+          <button type="button" title="粗体" onclick="mdInsert('**','**')"><i class="fas fa-bold"></i></button>
+          <button type="button" title="斜体" onclick="mdInsert('*','*')"><i class="fas fa-italic"></i></button>
+          <button type="button" title="删除线" onclick="mdInsert('~~','~~')"><i class="fas fa-strikethrough"></i></button>
+          <span class="sep"></span>
+          <button type="button" title="标题" onclick="mdInsert('\n## ','')"><i class="fas fa-heading"></i></button>
+          <button type="button" title="引用" onclick="mdInsert('\n> ','')"><i class="fas fa-quote-left"></i></button>
+          <button type="button" title="代码" onclick="mdInsert('`','`')"><i class="fas fa-code"></i></button>
+          <button type="button" title="代码块" onclick="mdInsert('\n```\n','\n```\n')"><i class="fas fa-file-code"></i></button>
+          <span class="sep"></span>
+          <button type="button" title="无序列表" onclick="mdInsert('\n- ','')"><i class="fas fa-list-ul"></i></button>
+          <button type="button" title="有序列表" onclick="mdInsert('\n1. ','')"><i class="fas fa-list-ol"></i></button>
+          <button type="button" title="链接" onclick="mdInsert('[','](url)')"><i class="fas fa-link"></i></button>
+          <button type="button" title="图片" onclick="mdInsert('![alt](',')')"><i class="fas fa-image"></i></button>
+          <button type="button" title="上传本地图片" onclick="document.getElementById('imageUpload').click()"><i class="fas fa-upload"></i></button>
+          <input type="file" id="imageUpload" accept="image/*" style="display:none;">
+          <button type="button" title="分割线" onclick="mdInsert('\n---\n','')"><i class="fas fa-minus"></i></button>
+          <!-- 视图切换 -->
+          <div class="md-tab-btns">
+            <button type="button" class="active" data-view="split">分栏</button>
+            <button type="button" data-view="edit">编辑</button>
+            <button type="button" data-view="preview">预览</button>
+          </div>
+        </div>
+        <!-- 编辑 + 预览 -->
+        <div class="md-body" id="mdBody">
+          <div class="md-edit-area">
+            <div class="line-numbers" id="lineNumbers">1</div>
+            <textarea id="mdEditor" name="text" required>{{ blog.text }}</textarea>
+          </div>
+          <div class="md-divider"></div>
+          <div class="md-preview" id="mdPreview">
+            <p class="empty-hint"><i class="fas fa-eye me-1"></i>预览区域</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="editor-actions">
+        <button type="submit" class="btn-submit">
+          <i class="fas fa-save me-1"></i>保存修改
+        </button>
+        <a href="{{ url_for('index.home') }}" class="btn-cancel">
+          <i class="fas fa-times me-1"></i>取消
+        </a>
+        <span class="editor-tip ms-auto"><i class="fas fa-lightbulb me-1"></i>左侧 Markdown · 右侧实时预览</span>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Marked.js - Markdown 解析器 -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+  // ===== 分类标签点击交互 =====
+  document.querySelectorAll('.category-tag-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const input = document.querySelector('.category-custom-input');
+      const value = this.dataset.value;
+      document.querySelectorAll('.category-tag-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      input.value = value;
+    });
+  });
+
+  const catInput = document.querySelector('.category-custom-input');
+  if (catInput) {
+    catInput.addEventListener('input', function() {
+      const val = this.value.trim();
+      document.querySelectorAll('.category-tag-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.value === val);
+      });
+    });
+  }
+
+  // ===== 离开页面提醒 =====
+  var formDirty = false;
+  var form = document.querySelector('form');
+  if (form) {
+    form.addEventListener('input', function() { formDirty = true; });
+    form.addEventListener('submit', function() { formDirty = false; });
+  }
+  window.addEventListener('beforeunload', function(e) {
+    if (formDirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // ===== Ctrl+S 快捷保存 =====
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      // form.submit() 不触发 submit 事件，需手动清理标记
+      formDirty = false;
+      var f = document.querySelector('form');
+      if (f) f.submit();
+    }
+  });
+
+  // ===== Markdown 编辑器 =====
+  (function() {
+    var editor = document.getElementById('mdEditor');
+    var preview = document.getElementById('mdPreview');
+    var lineNums = document.getElementById('lineNumbers');
+    if (!editor || !preview) return;
+
+    var markedAvailable = typeof marked !== 'undefined';
+    if (markedAvailable) {
+      marked.setOptions({ breaks: true, gfm: true });
+    }
+
+    function updatePreview() {
+      if (!markedAvailable) return;
+      var text = editor.value.trim();
+      if (text) {
+        preview.innerHTML = marked.parse(text);
+      } else {
+        preview.innerHTML = '<p class="empty-hint"><i class="fas fa-eye me-1"></i>预览区域 — 在左侧输入 Markdown 即可实时预览</p>';
+      }
+    }
+
+    // ===== 行号：使用 innerHTML + <br> 代替 textContent =====
+    function updateLineNumbers() {
+      var lines = editor.value.split('\n').length;
+      var html = '';
+      for (var i = 1; i <= lines; i++) {
+        html += i + '<br>';
+      }
+      lineNums.innerHTML = html;
+    }
+
+    // ===== 行号滚动同步 =====
+    editor.addEventListener('scroll', function() {
+      lineNums.scrollTop = editor.scrollTop;
+    });
+
+    editor.addEventListener('input', function() {
+      updatePreview();
+      updateLineNumbers();
+    });
+
+    updatePreview();
+    updateLineNumbers();
+
+    // 同步滚动预览
+    editor.addEventListener('scroll', function() {
+      var pct = this.scrollTop / (this.scrollHeight - this.clientHeight || 1);
+      preview.scrollTop = pct * (preview.scrollHeight - preview.clientHeight);
+    });
+
+    // 工具栏插入
+    window.mdInsert = function(before, after) {
+      editor.focus();
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      var selected = editor.value.substring(start, end);
+      var replacement = before + (selected || '文本') + after;
+      editor.setRangeText(replacement, start, end, 'select');
+      editor.selectionStart = start + before.length;
+      editor.selectionEnd = start + before.length + (selected || '文本').length;
+      updatePreview();
+      updateLineNumbers();
+    };
+
+    // ===== 图片上传 =====
+    var imageUploadInput = document.getElementById('imageUpload');
+    if (imageUploadInput) {
+      imageUploadInput.addEventListener('change', function() {
+        var file = this.files[0];
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert('图片大小不能超过 5MB');
+          this.value = '';
+          return;
+        }
+
+        var start = editor.selectionStart;
+        var placeholder = '![上传中...]()';
+        editor.setRangeText(placeholder, start, editor.selectionEnd, 'end');
+        updatePreview();
+        updateLineNumbers();
+
+        var formData = new FormData();
+        formData.append('image', file);
+
+        fetch('{{ url_for("myEdit.upload_image") }}', {
+          method: 'POST',
+          body: formData
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.success) {
+            var imgMd = '![' + file.name + '](' + data.url + ')';
+            editor.value = editor.value.replace(placeholder, imgMd);
+          } else {
+            editor.value = editor.value.replace(placeholder, '');
+            alert(data.message || '上传失败');
+          }
+          updatePreview();
+          updateLineNumbers();
+        })
+        .catch(function() {
+          editor.value = editor.value.replace(placeholder, '');
+          alert('上传失败，请检查网络');
+          updatePreview();
+          updateLineNumbers();
+        });
+
+        this.value = '';
+      });
+    }
+
+    // ===== 拖拽上传 & 粘贴上传 =====
+    var editArea = editor.closest('.md-edit-area');
+
+    function uploadFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      if (file.size > 5 * 1024 * 1024) {
+        alert('图片大小不能超过 5MB');
+        return;
+      }
+      var placeholder = '![上传中...]()';
+      var pos = editor.selectionStart;
+      editor.setRangeText(placeholder, pos, editor.selectionEnd, 'end');
+      updatePreview();
+      updateLineNumbers();
+
+      var formData = new FormData();
+      formData.append('image', file);
+
+      fetch('{{ url_for("myEdit.upload_image") }}', {
+        method: 'POST',
+        body: formData
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.success) {
+          var imgMd = '![' + file.name + '](' + data.url + ')';
+          editor.value = editor.value.replace(placeholder, imgMd);
+        } else {
+          editor.value = editor.value.replace(placeholder, '');
+          alert(data.message || '上传失败');
+        }
+        updatePreview();
+        updateLineNumbers();
+      })
+      .catch(function() {
+        editor.value = editor.value.replace(placeholder, '');
+        alert('上传失败，请检查网络');
+        updatePreview();
+        updateLineNumbers();
+      });
+    }
+
+    if (editArea) {
+      editArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        editArea.classList.add('drag-over');
+      });
+      editArea.addEventListener('dragleave', function() {
+        editArea.classList.remove('drag-over');
+      });
+      editArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        editArea.classList.remove('drag-over');
+        var file = e.dataTransfer.files[0];
+        if (file) uploadFile(file);
+      });
+    }
+
+    editor.addEventListener('paste', function(e) {
+      var items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) {
+          e.preventDefault();
+          var file = items[i].getAsFile();
+          uploadFile(file);
+          break;
+        }
+      }
+    });
+
+    // Tab 键缩进
+    editor.addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var start = this.selectionStart;
+        this.setRangeText('  ', start, this.selectionEnd, 'end');
+        updatePreview();
+        updateLineNumbers();
+      }
+    });
+
+    // 视图切换
+    document.querySelectorAll('.md-tab-btns button').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.md-tab-btns button').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        var view = this.dataset.view;
+        var body = document.getElementById('mdBody');
+        var editArea = body.querySelector('.md-edit-area');
+        var divider = body.querySelector('.md-divider');
+        var pv = body.querySelector('.md-preview');
+
+        if (view === 'edit') {
+          editArea.style.display = 'flex'; editArea.style.flex = '1';
+          divider.style.display = 'none';
+          pv.style.display = 'none';
+        } else if (view === 'preview') {
+          editArea.style.display = 'none';
+          divider.style.display = 'none';
+          pv.style.display = 'block'; pv.style.flex = '1';
+          updatePreview();
+        } else {
+          editArea.style.display = 'flex'; editArea.style.flex = '1';
+          divider.style.display = 'block';
+          pv.style.display = 'block'; pv.style.flex = '1';
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

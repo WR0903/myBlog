@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}登录 · {{ blog_author }}的博客{% endblock %}
+
+{% block extra_css %}
+<style>
+  .login-wrapper {
+	min-height: calc(100vh - 64px - 60px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem 1rem;
+  }
+
+  .login-card {
+	background: #fffdf9;
+	border-radius: 16px;
+	box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+	padding: 2.8rem 2.5rem;
+	width: 100%;
+	max-width: 420px;
+  }
+
+  .login-logo {
+	text-align: center;
+	margin-bottom: 2rem;
+  }
+
+  .login-logo .logo-icon {
+	width: 60px;
+	height: 60px;
+	background: linear-gradient(135deg, #c2714f, #e8a87c);
+	border-radius: 16px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.6rem;
+	color: #fff;
+	margin-bottom: 1rem;
+	box-shadow: 0 4px 16px rgba(194,113,79,0.3);
+  }
+
+  .login-logo h2 {
+	font-family: 'Noto Serif SC', serif;
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: #3d2b1f;
+	margin-bottom: 0.3rem;
+  }
+
+  .login-logo p {
+	color: #b08070;
+	font-size: 0.88rem;
+	margin: 0;
+  }
+
+  .form-label {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: #7c4a2d;
+	margin-bottom: 0.4rem;
+  }
+
+  .form-control {
+	border: 1.5px solid #e8d9cc;
+	border-radius: 10px;
+	padding: 0.65rem 1rem;
+	font-size: 0.92rem;
+	transition: border-color 0.2s, box-shadow 0.2s;
+	background: #fdf6ee;
+	color: #3d2b1f;
+  }
+
+  .form-control:focus {
+	border-color: #c2714f;
+	box-shadow: 0 0 0 3px rgba(194,113,79,0.12);
+	background: #fffdf9;
+  }
+
+  .input-icon-wrapper {
+	position: relative;
+  }
+
+  .input-icon-wrapper .input-icon {
+	position: absolute;
+	left: 0.9rem;
+	top: 50%;
+	transform: translateY(-50%);
+	color: #c4a48e;
+	font-size: 0.9rem;
+	pointer-events: none;
+  }
+
+  .input-icon-wrapper .form-control {
+	padding-left: 2.4rem;
+  }
+
+  .btn-login {
+	background: linear-gradient(135deg, #c2714f, #d4956a);
+	color: #fff;
+	border: none;
+	border-radius: 10px;
+	padding: 0.75rem;
+	font-size: 0.95rem;
+	font-weight: 600;
+	width: 100%;
+	cursor: pointer;
+	box-shadow: 0 4px 14px rgba(194,113,79,0.3);
+	transition: all 0.2s;
+	margin-top: 0.5rem;
+  }
+
+  .btn-login:hover {
+	background: linear-gradient(135deg, #a85a3a, #c2714f);
+	box-shadow: 0 6px 20px rgba(194,113,79,0.4);
+	transform: translateY(-1px);
+  }
+
+  .back-home {
+	text-align: center;
+	margin-top: 1.2rem;
+	font-size: 0.85rem;
+	color: #b08070;
+  }
+
+  .back-home a {
+	color: #c2714f;
+	text-decoration: none;
+	font-weight: 500;
+  }
+
+  .back-home a:hover { text-decoration: underline; }
+
+  .password-toggle {
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #c4a48e;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    transition: color 0.2s;
+  }
+
+  .password-toggle:hover { color: #c2714f; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card">
+	<div class="login-logo">
+	  <div class="logo-icon">
+		<i class="fas fa-feather-alt"></i>
+	  </div>
+	  <h2>欢迎回来</h2>
+	  <p>登录以管理你的博客</p>
+	</div>
+
+	<form method="post" novalidate>
+	  <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+	  <div class="mb-3">
+		<label class="form-label">用户名</label>
+		<div class="input-icon-wrapper">
+		  <i class="fas fa-user input-icon"></i>
+		  <input type="text" class="form-control" placeholder="请输入用户名"
+				 name="username" autocomplete="username" required>
+		</div>
+	  </div>
+	  <div class="mb-4">
+		<label class="form-label">密码</label>
+		<div class="input-icon-wrapper">
+		  <i class="fas fa-lock input-icon"></i>
+		  <input type="password" class="form-control" placeholder="请输入密码"
+				 name="password" autocomplete="current-password" required id="passwordInput">
+		  <button type="button" class="password-toggle" id="togglePassword" title="显示/隐藏密码">
+			<i class="fas fa-eye"></i>
+		  </button>
+		</div>
+	  </div>
+	  <button type="submit" class="btn-login">
+		<i class="fas fa-sign-in-alt me-2"></i>登 录
+	  </button>
+	</form>
+
+	<div class="back-home">
+	  <a href="{{ url_for('index.home') }}"><i class="fas fa-arrow-left me-1"></i>返回首页</a>
+	</div>
+  </div>
+</div>
+
+<script>
+  var toggleBtn = document.getElementById('togglePassword');
+  var pwdInput = document.getElementById('passwordInput');
+  toggleBtn.addEventListener('click', function() {
+    var icon = this.querySelector('i');
+    if (pwdInput.type === 'password') {
+      pwdInput.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      pwdInput.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  });
+</script>
+{% endblock %}
