@@ -38,6 +38,8 @@ def edit(blog_id):
         blog.text = text  # 更新内容
         blog.category = category  # 更新分类
         blog.hidden = 'hidden' in request.form  # 更新隐藏状态
+        blog.pinned = 'pinned' in request.form  # 更新置顶状态
+        blog.pin_weight = int(request.form.get('pin_weight', 0))  # 更新置顶权重
         db.session.commit()  # 提交数据库会话
         invalidate_stats_cache()
         flash('文章已更新')
@@ -55,7 +57,8 @@ def newBlog():
         if not title or not text or len(title) > 60:
             flash('输入无效，请检查标题和内容')
             return redirect(url_for('index.home'))  # 重定向回主页
-        blog = Blog(title=title, text=text, category=category, hidden='hidden' in request.form)
+        blog = Blog(title=title, text=text, category=category, hidden='hidden' in request.form,
+                    pinned='pinned' in request.form, pin_weight=int(request.form.get('pin_weight', 0)))
         db.session.add(blog)
         db.session.commit()  # 提交数据库会话
         invalidate_stats_cache()

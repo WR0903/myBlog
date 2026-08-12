@@ -26,6 +26,12 @@ with app.app_context():
         if 'hidden' not in columns:
             conn.execute(db.text("ALTER TABLE blog ADD COLUMN hidden BOOLEAN DEFAULT 0"))
             print("已为 blog 表添加 hidden 列")
+        if 'pinned' not in columns:
+            conn.execute(db.text("ALTER TABLE blog ADD COLUMN pinned BOOLEAN DEFAULT 0"))
+            print("已为 blog 表添加 pinned 列")
+        if 'pin_weight' not in columns:
+            conn.execute(db.text("ALTER TABLE blog ADD COLUMN pin_weight INTEGER DEFAULT 0"))
+            print("已为 blog 表添加 pin_weight 列")
         if 'created_at' not in columns:
             conn.execute(db.text("ALTER TABLE blog ADD COLUMN created_at DATETIME"))
             conn.execute(db.text("UPDATE blog SET created_at = datetime('now') WHERE created_at IS NULL"))
@@ -42,6 +48,7 @@ with app.app_context():
             ('ix_blog_hidden', 'CREATE INDEX ix_blog_hidden ON blog (hidden)'),
             ('ix_blog_category', 'CREATE INDEX ix_blog_category ON blog (category)'),
             ('ix_blog_created_at', 'CREATE INDEX ix_blog_created_at ON blog (created_at)'),
+            ('ix_blog_pinned', 'CREATE INDEX ix_blog_pinned ON blog (pinned)'),
         ]
         for idx_name, idx_sql in indexes_to_add:
             if idx_name not in existing_indexes:

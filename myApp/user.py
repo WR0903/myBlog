@@ -23,6 +23,8 @@ class Blog(db.Model):  # 表名将会是 blog
     category = db.Column(db.String(30), default='未分类', index=True)  # 分类（加索引，常用于筛选/分组）
     view_count = db.Column(db.Integer, default=0)  # 阅读量
     hidden = db.Column(db.Boolean, default=False, index=True)  # 是否隐藏（加索引，几乎所有查询都按 hidden 筛选）
+    pinned = db.Column(db.Boolean, default=False, index=True)  # 是否置顶
+    pin_weight = db.Column(db.Integer, default=0)  # 置顶权重（越小越靠前）
     created_at = db.Column(db.DateTime, default=db.func.now(), index=True)  # 创建时间（加索引，用于排序）
 
 

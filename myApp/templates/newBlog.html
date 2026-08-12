@@ -461,6 +461,22 @@
               </label>
             </div>
           </div>
+          <div class="meta-field-narrow">
+            <label class="form-label">置顶</label>
+            <div class="form-check form-switch" style="padding-left:2.5em;">
+              <input class="form-check-input" type="checkbox" id="pinnedSwitch" name="pinned"
+                     style="width:2.6em;height:1.35em;cursor:pointer;">
+              <label class="form-check-label" for="pinnedSwitch" style="cursor:pointer;font-size:0.82rem;color:#8a6a56;">
+                <i class="fas fa-thumbtack me-1"></i>置顶
+              </label>
+            </div>
+          </div>
+          <div class="meta-field-narrow" id="pinWeightField" style="display:none;">
+            <label class="form-label">置顶权重</label>
+            <input type="number" class="form-control" name="pin_weight" value="0" min="0"
+                   style="width:80px;" placeholder="权重">
+            <small class="text-muted" style="font-size:0.72rem;">越小越靠前</small>
+          </div>
         </div>
 
         <!-- Markdown 编辑器 -->
@@ -549,6 +565,15 @@
       input.value = value;
     });
   });
+
+  // ===== 置顶开关联动 =====
+  var pinnedSwitch = document.getElementById('pinnedSwitch');
+  var pinWeightField = document.getElementById('pinWeightField');
+  if (pinnedSwitch && pinWeightField) {
+    pinnedSwitch.addEventListener('change', function() {
+      pinWeightField.style.display = this.checked ? 'block' : 'none';
+    });
+  }
 
   const catInput = document.querySelector('.category-custom-input');
   if (catInput) {

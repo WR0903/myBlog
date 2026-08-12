@@ -420,6 +420,25 @@
     font-weight: 600;
   }
 
+  .pinned-badge {
+    background: #f59e0b;
+    font-size: 0.55em;
+    vertical-align: middle;
+    margin-right: 0.4rem;
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .blog-card.is-pinned-card {
+    border-left: 3px solid #f59e0b;
+  }
+
+  .blog-card.is-pinned-card::before {
+    display: none;
+  }
+
   .blog-card-snippet {
     font-size: 0.86rem;
     color: #8a6a56;
@@ -830,10 +849,14 @@
     var card = document.createElement('div');
     card.className = 'blog-card fade-in';
     if (blog.hidden) card.classList.add('is-hidden-card');
+    if (blog.pinned) card.classList.add('is-pinned-card');
     card.style.animationDelay = animDelay + 'ms';
 
     var html = '<h2 class="blog-card-title">';
     html += '<a href="' + blog.show_url + '">';
+    if (blog.pinned && isAuthenticated) {
+      html += '<span class="pinned-badge"><i class="fas fa-thumbtack"></i> 置顶</span> ';
+    }
     if (blog.hidden && isAuthenticated) {
       html += '<span class="hidden-badge"><i class="fas fa-eye-slash"></i> 隐藏</span> ';
     }

@@ -103,7 +103,7 @@ def api_blogs():
         else:
             query = query.filter(Blog.category == category)
 
-    pagination = query.order_by(Blog.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
+    pagination = query.order_by(Blog.pinned.desc(), Blog.pin_weight.asc(), Blog.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
     blogs = pagination.items
 
     blogs_data = []
@@ -116,6 +116,8 @@ def api_blogs():
             'text_length': len(blog.text) if blog.text else 0,
             'snippet': (blog.text[:150] + '...') if blog.text and len(blog.text) > 150 else (blog.text or ''),
             'hidden': blog.hidden,
+            'pinned': blog.pinned,
+            'pin_weight': blog.pin_weight or 0,
             'show_url': url_for('myBlog.showBlog', blog_id=blog.id),
             'edit_url': url_for('myEdit.edit', blog_id=blog.id),
             'delete_url': url_for('myDelete.delete', blog_id=blog.id),

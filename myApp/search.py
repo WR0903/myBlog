@@ -18,7 +18,7 @@ def search():
         if not current_user.is_authenticated:
             filter_expr = filter_expr & (Blog.hidden == False)
         pagination = Blog.query.filter(filter_expr).order_by(
-            Blog.id.desc()
+            Blog.pinned.desc(), Blog.pin_weight.asc(), Blog.id.desc()
         ).paginate(page=page, per_page=per_page, error_out=False)
         blogs = pagination.items
     else:
