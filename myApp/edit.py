@@ -1,6 +1,6 @@
 from flask_login import login_required, current_user
 from flask import url_for, flash, request, redirect, render_template, Blueprint, jsonify
-from myApp.user import Blog
+from myApp.user import Blog, CategoryOrder
 from myApp import db
 from myApp.index import invalidate_stats_cache
 from sqlalchemy import func
@@ -131,3 +131,65 @@ def upload_image():
     # 返回图片 URL
     image_url = url_for('static', filename='uploads/' + filename)
     return jsonify({'success': True, 'url': image_url})
+
+
+@myEdit.route('/api/reorder_categories', methods=['POST'])
+@login_required
+def reorder_categories():
+    """拖拽排序分类"""
+    data = request.get_json()
+    if not data or 'order' not in data:
+        return jsonify({'success': False, 'message': '参数错误'}), 400
+
+    order = data['order']  # ['分类A', '分类B', '分类C', ...]
+    for i, cat_name in enumerate(order):
+        cat_order = CategoryOrder.query.filter_by(name=cat_name).first()
+        if cat_order:
+            cat_order.sort_order = i
+        else:
+            cat_order = CategoryOrder(name=cat_name, sort_order=i)
+            db.session.add(cat_order)
+
+    db.session.commit()
+    invalidate_stats_cache()
+    return jsonify({'success': True})
+
+
+@myEdit.route('/api/reorder_articles', methods=['POST'])
+@login_required
+def reorder_articles():
+    """拖拽排序分类内文章"""
+    data = request.get_json()
+    if not data or 'article_ids' not in data:
+        return jsonify({'success': False, 'message': '参数错误'}), 400
+
+    article_ids = data['article_ids']  # [id1, id2, id3, ...]
+    for i, article_id in enumerate(article_ids):
+        blog = Blog.query.get(article_id)
+        if blog:
+            blog.sort_order = i
+
+    db.session.commit()
+    return jsonify({'success': True})
+
+
+@myEdit.route('/api/move_article_category', methods=['POST'])
+@login_required
+def move_article_category():
+    """拖拽文章到其他分类"""
+    data = request.get_json()
+    if not data or 'article_id' not in data or 'new_category' not in data:
+        return jsonify({'success': False, 'message': '参数错误'}), 400
+
+    blog = Blog.query.get(data['article_id'])
+    if not blog:
+        return jsonify({'success': False, 'message': '文章不存在'}), 404
+
+    blog.category = data['new_category']
+    # 如果有新的排序位置
+    if 'sort_order' in data:
+        blog.sort_order = data['sort_order']
+
+    db.session.commit()
+    invalidate_stats_cache()
+    return jsonify({'success': True, 'new_category': blog.category})

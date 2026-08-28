@@ -36,6 +36,9 @@ with app.app_context():
             conn.execute(db.text("ALTER TABLE blog ADD COLUMN created_at DATETIME"))
             conn.execute(db.text("UPDATE blog SET created_at = datetime('now') WHERE created_at IS NULL"))
             print("已为 blog 表添加 created_at 列并回填已有记录")
+        if 'sort_order' not in columns:
+            conn.execute(db.text("ALTER TABLE blog ADD COLUMN sort_order INTEGER DEFAULT 0"))
+            print("已为 blog 表添加 sort_order 列")
 
     # 为已有数据库添加索引（如果不存在）
     with db.engine.begin() as conn:

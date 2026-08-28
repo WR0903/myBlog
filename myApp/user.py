@@ -25,7 +25,14 @@ class Blog(db.Model):  # 表名将会是 blog
     hidden = db.Column(db.Boolean, default=False, index=True)  # 是否隐藏（加索引，几乎所有查询都按 hidden 筛选）
     pinned = db.Column(db.Boolean, default=False, index=True)  # 是否置顶
     pin_weight = db.Column(db.Integer, default=0)  # 置顶权重（越小越靠前）
+    sort_order = db.Column(db.Integer, default=0)  # 分类内排序（越小越靠前）
     created_at = db.Column(db.DateTime, default=db.func.now(), index=True)  # 创建时间（加索引，用于排序）
+
+
+class CategoryOrder(db.Model):  # 分类排序表
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(30), unique=True, nullable=False)  # 分类名
+    sort_order = db.Column(db.Integer, default=0)  # 排序权重（越小越靠前）
 
 
 class Comment(db.Model):  # 评论表

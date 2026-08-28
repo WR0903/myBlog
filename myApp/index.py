@@ -3,7 +3,7 @@ from xml.sax.saxutils import escape as xml_escape
 from flask_login import current_user
 from sqlalchemy import func, or_
 from myApp import db
-from myApp.user import Blog
+from myApp.user import Blog, CategoryOrder
 from datetime import datetime
 import marko
 
@@ -59,6 +59,17 @@ def _get_home_stats(is_authenticated):
             'count': count
         })
 
+    # 按 CategoryOrder 表的 sort_order 排序
+    cat_order_map = {}
+    try:
+        cat_orders = CategoryOrder.query.all()
+        for co in cat_orders:
+            cat_order_map[co.name] = co.sort_order
+    except Exception:
+        pass  # 表可能还不存在
+
+    categories_nav.sort(key=lambda c: cat_order_map.get(c['name'], 9999))
+
     stats = {
         '_key': cache_key,
         'total': total,
@@ -90,7 +101,8 @@ def home():
 def api_blogs():
     """无限滚动加载接口，返回 JSON 格式文章列表"""
     page = request.args.get('page', type=int, default=1)
-    per_page = 5
+    per_page = request.args.get('per_page', type=int, default=5)
+    per_page = min(per_page, 50)  # 最大50条
     category = request.args.get('category', type=str, default=None)
 
     if current_user.is_authenticated:
@@ -104,7 +116,11 @@ def api_blogs():
         else:
             query = query.filter(Blog.category == category)
 
-    pagination = query.order_by(Blog.pinned.desc(), Blog.pin_weight.asc(), Blog.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
+    try:
+        pagination = query.order_by(Blog.pinned.desc(), Blog.pin_weight.asc(), Blog.sort_order.asc(), Blog.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
+    except Exception:
+        db.session.rollback()
+        pagination = query.order_by(Blog.pinned.desc(), Blog.pin_weight.asc(), Blog.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
     blogs = pagination.items
 
     blogs_data = []
@@ -130,6 +146,41 @@ def api_blogs():
         'page': page,
         'total': pagination.total,
         'is_authenticated': current_user.is_authenticated
+    })
+
+
+@index.route('/api/recent_and_calendar')
+def api_recent_and_calendar():
+    """返回最近修改的5篇文章 + 当月有文章的日期列表"""
+    if current_user.is_authenticated:
+        recent_query = Blog.query
+    else:
+        recent_query = Blog.query.filter_by(hidden=False)
+
+    recent_blogs = recent_query.order_by(Blog.id.desc()).limit(5).all()
+    recent_data = []
+    for blog in recent_blogs:
+        recent_data.append({
+            'id': blog.id,
+            'title': blog.title,
+            'show_url': url_for('myBlog.showBlog', blog_id=blog.id),
+            'date': blog.created_at.strftime('%Y-%m-%d') if blog.created_at else '',
+        })
+
+    # 获取所有文章的日期（用于日历标记）
+    if current_user.is_authenticated:
+        dates_query = db.session.query(Blog.created_at).filter(Blog.created_at != None)
+    else:
+        dates_query = db.session.query(Blog.created_at).filter(Blog.hidden == False, Blog.created_at != None)
+
+    active_dates = set()
+    for (dt,) in dates_query.all():
+        if dt:
+            active_dates.add(dt.strftime('%Y-%m-%d'))
+
+    return jsonify({
+        'recent': recent_data,
+        'active_dates': sorted(list(active_dates))
     })
 
 

@@ -154,93 +154,490 @@
     background: var(--bg);
   }
 
-  /* ===== 分类导航栏 ===== */
-  .category-nav-bar {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.9rem 1.4rem;
+  /* 三栏自定义比例 */
+  @media (min-width: 992px) {
+    #mainLayout {
+      flex-wrap: nowrap;
+    }
+    .col-sidebar-left {
+      flex: 0 0 220px;
+      max-width: 220px;
+    }
+    .col-main {
+      flex: 1;
+      min-width: 0;
+      padding-left: 1.2rem;
+      padding-right: 1.2rem;
+    }
+    .col-sidebar-right {
+      flex: 0 0 240px;
+      max-width: 240px;
+    }
+  }
+
+  @media (min-width: 992px) and (max-width: 1199px) {
+    .col-sidebar-left { flex: 0 0 200px; max-width: 200px; }
+    .col-sidebar-right { flex: 0 0 220px; max-width: 220px; }
+  }
+
+  /* 移动端：单列垂直排列 */
+  @media (max-width: 991px) {
+    #mainLayout {
+      flex-wrap: wrap;
+    }
+    .col-sidebar-left,
+    .col-main,
+    .col-sidebar-right {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .col-sidebar-left {
+      order: 1;
+      margin-bottom: 1rem;
+    }
+    .col-main {
+      order: 2;
+    }
+    .col-sidebar-right {
+      order: 3;
+      margin-top: 1.5rem;
+    }
+  }
+
+  /* ===== 左侧分类侧边栏 ===== */
+  .sidebar-category {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    padding: 1.2rem;
     background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 2px 10px rgba(194,113,79,0.06);
-    transition: box-shadow 0.3s, border-color 0.3s;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(194,113,79,0.06);
   }
 
-  .category-nav-bar.is-stuck {
-    box-shadow: 0 4px 20px rgba(194,113,79,0.12);
-    border-color: #f0c4a0;
+  .sidebar-category::-webkit-scrollbar {
+    width: 4px;
+  }
+  .sidebar-category::-webkit-scrollbar-thumb {
+    background: #e8d9cc;
+    border-radius: 4px;
   }
 
-  .category-nav-label {
+  .sidebar-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #7c4a2d;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #f5ebe0;
+  }
+
+  .sidebar-title i {
+    color: var(--primary);
+  }
+
+  /* 树形目录项 */
+  .cat-tree-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
     font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    white-space: nowrap;
+    font-weight: 500;
+    color: #5c3d2e;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s;
+    margin-bottom: 0.15rem;
+    position: relative;
+  }
+
+  .cat-tree-item:hover {
+    background: #fef3ec;
+    color: var(--primary);
+  }
+
+  .cat-tree-item.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(194,113,79,0.2);
+  }
+
+  .cat-tree-item.active:hover {
+    background: var(--primary-dark, #a85a3a);
+    color: #fff;
+  }
+
+  .cat-tree-item .tree-icon {
+    font-size: 0.7rem;
+    width: 16px;
+    text-align: center;
+    transition: transform 0.2s;
     flex-shrink: 0;
   }
 
-  .category-nav-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
+  .cat-tree-item.active .tree-icon {
+    color: #fff;
   }
 
-  .category-nav-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.28rem 0.7rem;
+  .cat-tree-item .cat-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cat-tree-item .cat-count {
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: rgba(194,113,79,0.12);
+    color: var(--primary);
+    padding: 0.05rem 0.4rem;
     border-radius: 50px;
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    background: #fef3ec;
-    border: 1px solid transparent;
+    min-width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .cat-tree-item.active .cat-count {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+  }
+
+  /* 空分类弱化 */
+  .cat-tree-item.empty-cat {
+    opacity: 0.5;
+  }
+
+  .cat-tree-item.empty-cat .cat-count {
+    background: rgba(0,0,0,0.05);
+    color: #cbb8a8;
+  }
+
+  /* 子文章列表展开 */
+  .cat-children {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    padding-left: 0.6rem;
+    margin-top: 0.1rem;
+  }
+
+  .cat-children.expanded {
+    max-height: 2000px;
+  }
+
+  .cat-tree-item .tree-icon.rotated {
+    transform: rotate(90deg);
+  }
+
+  /* 文章子目录项 */
+  .cat-article-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.3rem 0.5rem 0.3rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    color: #6b4e3d;
+    cursor: pointer;
     text-decoration: none;
     transition: all 0.2s;
-    white-space: nowrap;
-    cursor: pointer;
-    user-select: none;
+    margin-bottom: 0.1rem;
+    line-height: 1.4;
+    border-left: 2px solid #e8d9cc;
   }
 
-  .category-nav-tag:hover {
+  .cat-article-item:hover {
+    background: #fef3ec;
     color: var(--primary);
-    background: #fdeee4;
-    border-color: #f0c4a0;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(194,113,79,0.12);
+    border-left-color: var(--primary);
   }
 
-  .category-nav-tag.active {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-    box-shadow: 0 2px 8px rgba(194,113,79,0.25);
+  .cat-article-item .article-icon {
+    font-size: 0.55rem;
+    margin-top: 0.3rem;
+    color: #cbb8a8;
+    flex-shrink: 0;
   }
 
-  .category-nav-tag.active:hover {
-    background: var(--primary-dark);
-    color: #fff;
-    border-color: var(--primary-dark);
-  }
-
-  .category-nav-tag .tag-count {
-    background: rgba(194,113,79,0.15);
+  .cat-article-item:hover .article-icon {
     color: var(--primary);
-    font-size: 0.66rem;
+  }
+
+  .cat-article-item .article-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .cat-children-loading {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.72rem;
+    color: #b08070;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .cat-children-loading .mini-spinner {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid #e8d9cc;
+    border-top-color: #c2714f;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  /* 分割线 */
+  .cat-divider {
+    height: 1px;
+    background: #f5ebe0;
+    margin: 0.5rem 0;
+  }
+
+  /* ===== 拖拽相关样式 ===== */
+  .sortable-ghost {
+    opacity: 0.4;
+    background: #fef3ec !important;
+    border-radius: 8px;
+  }
+
+  .sortable-drag {
+    opacity: 0.9;
+    box-shadow: 0 4px 16px rgba(194,113,79,0.25) !important;
+    border-radius: 8px;
+  }
+
+  .sortable-chosen {
+    background: #fef3ec;
+    border-radius: 8px;
+  }
+
+  .cat-tree-group.sortable-ghost .cat-tree-item {
+    background: #fef3ec;
+  }
+
+  .cat-article-item.sortable-ghost {
+    background: #fdeee4 !important;
+    border-left-color: var(--primary) !important;
+  }
+
+  /* 拖拽手柄提示（仅登录用户） */
+  .drag-handle {
+    cursor: grab;
+    opacity: 0.4;
+    font-size: 0.65rem;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+
+  .drag-handle:hover {
+    opacity: 1;
+  }
+
+  .drag-handle:active {
+    cursor: grabbing;
+  }
+
+  /* ===== 右侧栏 ===== */
+  .sidebar-right {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+
+  .sidebar-right::-webkit-scrollbar {
+    width: 4px;
+  }
+  .sidebar-right::-webkit-scrollbar-thumb {
+    background: #e8d9cc;
+    border-radius: 4px;
+  }
+
+  .sidebar-widget {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 12px rgba(194,113,79,0.06);
+  }
+
+  .widget-title {
+    font-size: 0.88rem;
     font-weight: 700;
-    border-radius: 50px;
-    padding: 0.02rem 0.35rem;
-    min-width: 16px;
+    color: #7c4a2d;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #f5ebe0;
+  }
+
+  .widget-title i {
+    color: var(--primary);
+  }
+
+  /* 最近文章列表 */
+  .recent-list a {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: #5c3d2e;
+    text-decoration: none;
+    transition: all 0.2s;
+    margin-bottom: 0.15rem;
+    line-height: 1.45;
+  }
+
+  .recent-list a:hover {
+    background: #fef3ec;
+    color: var(--primary);
+  }
+
+  .recent-list a .recent-icon {
+    font-size: 0.5rem;
+    margin-top: 0.35rem;
+    color: #cbb8a8;
+    flex-shrink: 0;
+  }
+
+  .recent-list a:hover .recent-icon {
+    color: var(--primary);
+  }
+
+  .recent-list a .recent-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .recent-list a .recent-date {
+    font-size: 0.66rem;
+    color: #b08070;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .recent-loading {
+    font-size: 0.76rem;
+    color: #b08070;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* 日历 */
+  .calendar-widget {
+    font-size: 0.72rem;
+  }
+
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+
+  .calendar-header .cal-month {
+    font-weight: 700;
+    color: #5c3d2e;
+    font-size: 0.8rem;
+  }
+
+  .calendar-header button {
+    background: none;
+    border: none;
+    color: #b08070;
+    cursor: pointer;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .calendar-header button:hover {
+    background: #fef3ec;
+    color: var(--primary);
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
     text-align: center;
   }
 
-  .category-nav-tag.active .tag-count {
-    background: rgba(255,255,255,0.25);
+  .calendar-grid .cal-weekday {
+    font-weight: 600;
+    color: #b08070;
+    padding: 0.25rem 0;
+    font-size: 0.65rem;
+  }
+
+  .calendar-grid .cal-day {
+    padding: 0.2rem;
+    border-radius: 4px;
+    cursor: default;
+    transition: all 0.15s;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .calendar-grid .cal-day.today {
+    border: 1.5px solid var(--primary);
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .calendar-grid .cal-day.has-article {
+    background: rgba(194,113,79,0.15);
+    color: #7c4a2d;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .calendar-grid .cal-day.has-article:hover {
+    background: var(--primary);
     color: #fff;
+  }
+
+  .calendar-grid .cal-day.other-month {
+    color: #ddd;
+  }
+
+  @media (max-width: 991px) {
+    .sidebar-right {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+      margin-top: 0;
+    }
   }
 
   /* ===== 当前分类提示 ===== */
@@ -350,8 +747,8 @@
     background: #fffdf9;
     border: 1px solid #e8d9cc;
     border-radius: 14px;
-    padding: 1.4rem 1.6rem 1.4rem 1.8rem;
-    margin-bottom: 1rem;
+    padding: 1.2rem 1.4rem 1.2rem 1.5rem;
+    margin-bottom: 0.9rem;
     transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
     position: relative;
     overflow: hidden;
@@ -391,12 +788,12 @@
 
   .blog-card-title {
     font-family: 'Noto Serif SC', serif;
-    font-size: 1.15rem;
+    font-size: 1.08rem;
     font-weight: 600;
     color: #3d2b1f;
-    margin-bottom: 0.4rem;
-    line-height: 1.55;
-    padding-right: 1rem;
+    margin-bottom: 0.35rem;
+    line-height: 1.5;
+    padding-right: 0.5rem;
   }
 
   .blog-card-title a {
@@ -440,11 +837,11 @@
   }
 
   .blog-card-snippet {
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     color: #8a6a56;
-    margin-top: 0.5rem;
-    line-height: 1.65;
-    max-height: 4.5em;
+    margin-top: 0.4rem;
+    line-height: 1.6;
+    max-height: 3.5em;
     overflow: hidden;
     position: relative;
   }
@@ -682,15 +1079,58 @@
   }
 
   /* ===== 响应式 ===== */
-  @media (max-width: 576px) {
-    .category-nav-bar {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.5rem;
+  @media (max-width: 991px) {
+    .sidebar-category {
+      position: static;
+      max-height: none;
+      margin-bottom: 0;
+      overflow-y: visible;
     }
+    .sidebar-mobile-toggle {
+      display: flex !important;
+    }
+    .sidebar-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .sidebar-content.mobile-expanded {
+      max-height: 800px;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .sidebar-mobile-toggle {
+      display: none !important;
+    }
+    .sidebar-content {
+      max-height: none !important;
+      overflow: visible !important;
+    }
+  }
+
+  @media (max-width: 576px) {
     .hero-title { font-size: 1.7rem; }
     .hero-subtitle { font-size: 0.88rem; }
     .blog-card { padding: 1.2rem 1.3rem 1.2rem 1.4rem; }
+  }
+
+  .sidebar-mobile-toggle {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 0.4rem 0;
+    margin-bottom: 0.5rem;
+    color: #7c4a2d;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .sidebar-mobile-toggle i.toggle-arrow {
+    transition: transform 0.2s;
+  }
+  .sidebar-mobile-toggle.opened i.toggle-arrow {
+    transform: rotate(180deg);
   }
 </style>
 {% endblock %}
@@ -739,28 +1179,48 @@
 </div>
 
 <div class="content-area">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-lg-8 col-xl-7">
-
+  <div class="container-fluid" style="max-width:1320px;margin:0 auto;padding:0 1rem;">
+    <div class="row g-3" id="mainLayout">
+      <!-- 左侧分类目录 -->
+      <div class="col-sidebar-left">
         {% if categories_nav %}
-          <!-- 分类导航 -->
-          <div class="category-nav-bar" id="categoryNavBar">
-            <span class="category-nav-label"><i class="fas fa-compass me-1"></i>分类</span>
-            <div class="category-nav-tags" id="categoryNav">
-              <span class="category-nav-tag active" data-category="">
-                <i class="fas fa-th-large me-1"></i>全部
-                <span class="tag-count">{{ total }}</span>
-              </span>
-              {% for cat in categories_nav %}
-                <span class="category-nav-tag" data-category="{{ cat.name }}">
-                  {{ cat.name }}
-                  <span class="tag-count">{{ cat.count }}</span>
-                </span>
-              {% endfor %}
+        <div class="sidebar-category">
+          <div class="sidebar-title">
+            <i class="fas fa-folder-open"></i> 分类目录
+          </div>
+          <!-- 移动端展开按钮 -->
+          <div class="sidebar-mobile-toggle" id="sidebarMobileToggle">
+            <span><i class="fas fa-list me-1"></i>展开分类</span>
+            <i class="fas fa-chevron-down toggle-arrow"></i>
+          </div>
+          <div class="sidebar-content" id="sidebarContent">
+            <div id="categoryNav">
+              <div class="cat-tree-item active" data-category="">
+                <i class="tree-icon fas fa-th-large"></i>
+                <span class="cat-name">全部文章</span>
+                <span class="cat-count">{{ total }}</span>
+              </div>
+              <div class="cat-divider"></div>
+              <div id="sortableCategoryList">
+                {% for cat in categories_nav %}
+                  <div class="cat-tree-group" data-cat-name="{{ cat.name }}">
+                    <div class="cat-tree-item{% if cat.count == 0 %} empty-cat{% endif %}" data-category="{{ cat.name }}">
+                      <i class="tree-icon fas fa-chevron-right"></i>
+                      <span class="cat-name">{{ cat.name }}</span>
+                      <span class="cat-count">{{ cat.count }}</span>
+                    </div>
+                    <div class="cat-children" data-cat-children="{{ cat.name }}"></div>
+                  </div>
+                {% endfor %}
+              </div>
             </div>
           </div>
+        </div>
         {% endif %}
+      </div>
+
+      <!-- 中间文章列表 -->
+      <div class="col-main">
 
         <!-- 当前筛选提示 -->
         <div class="current-filter" id="filterHint" style="display:none;">
@@ -794,7 +1254,7 @@
         </div>
 
         <!-- 加载哨兵 -->
-        <div id="loadSentinel" style="min-height:1px;"></div>
+        <div id="loadSentinel" style="min-height:20px;width:100%;"></div>
         <!-- 加载中提示 -->
         <div id="loadSpinner" class="load-more-sentinel" style="display:none;">
           <span class="load-more-spinner"></span>加载更多…
@@ -818,6 +1278,29 @@
         </div>
 
       </div>
+
+      <!-- 右侧栏：最近文章 + 日历 -->
+      <div class="col-sidebar-right">
+        <div class="sidebar-right">
+          <!-- 最近文章 -->
+          <div class="sidebar-widget">
+            <div class="widget-title">
+              <i class="fas fa-clock"></i> 最近更新
+            </div>
+            <div id="recentArticles" class="recent-list">
+              <div class="recent-loading"><span class="mini-spinner"></span> 加载中...</div>
+            </div>
+          </div>
+
+          <!-- 日历 -->
+          <div class="sidebar-widget">
+            <div class="widget-title">
+              <i class="fas fa-calendar-alt"></i> 日历
+            </div>
+            <div id="calendarWidget" class="calendar-widget"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -836,39 +1319,21 @@
   }
   window.addEventListener('scroll', updateProgress, { passive: true });
 
-  // ===== 分类导航栏吸顶 =====
-  var navBar = document.getElementById('categoryNavBar');
-  var navBarPlaceholder = null;
-  var navBarIsStuck = false;
-  var navBarTop = 0;
-
-  function calcNavBarTop() {
-    if (navBar) navBarTop = navBar.getBoundingClientRect().top + window.scrollY;
+  // ===== 移动端侧边栏折叠 =====
+  var mobileToggle = document.getElementById('sidebarMobileToggle');
+  var sidebarContent = document.getElementById('sidebarContent');
+  if (mobileToggle && sidebarContent) {
+    mobileToggle.addEventListener('click', function() {
+      sidebarContent.classList.toggle('mobile-expanded');
+      mobileToggle.classList.toggle('opened');
+      var span = mobileToggle.querySelector('span');
+      if (sidebarContent.classList.contains('mobile-expanded')) {
+        span.innerHTML = '<i class="fas fa-list me-1"></i>收起分类';
+      } else {
+        span.innerHTML = '<i class="fas fa-list me-1"></i>展开分类';
+      }
+    });
   }
-  calcNavBarTop();
-
-  window.addEventListener('scroll', function() {
-    if (!navBar) return;
-    if (window.scrollY > navBarTop - 72) {
-      if (!navBarIsStuck) {
-        navBarIsStuck = true;
-        navBar.classList.add('is-stuck');
-        navBar.style.position = 'sticky';
-        navBar.style.top = '72px';
-        navBar.style.zIndex = '100';
-      }
-    } else {
-      if (navBarIsStuck) {
-        navBarIsStuck = false;
-        navBar.classList.remove('is-stuck');
-        navBar.style.position = '';
-        navBar.style.top = '';
-        navBar.style.zIndex = '';
-      }
-    }
-  }, { passive: true });
-
-  window.addEventListener('resize', calcNavBarTop);
 
   // ===== 核心变量 =====
   var currentPage = 1;
@@ -1008,14 +1473,118 @@
 
   observer.observe(loadSentinel);
 
+  // Scroll fallback: 当IntersectionObserver在某些flex布局下失效时
+  window.addEventListener('scroll', function() {
+    if (!hasMore || isLoading) return;
+    var rect = loadSentinel.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 300) {
+      loadBlogs();
+    }
+  }, { passive: true });
+
   // ===== 分类切换 =====
-  var categoryTags = document.querySelectorAll('#categoryNav .category-nav-tag');
-  categoryTags.forEach(function(tag) {
-    tag.addEventListener('click', function() {
-      categoryTags.forEach(function(t) { t.classList.remove('active'); });
+  var categoryItems = document.querySelectorAll('#categoryNav .cat-tree-item');
+  var catChildrenCache = {}; // 缓存已加载的分类文章列表
+
+  // 折叠所有子文章列表
+  function collapseAllChildren() {
+    document.querySelectorAll('.cat-children').forEach(function(el) {
+      el.classList.remove('expanded');
+    });
+    categoryItems.forEach(function(t) {
+      var icon = t.querySelector('.tree-icon');
+      if (icon && icon.classList.contains('fa-chevron-right')) {
+        icon.classList.remove('rotated');
+      }
+    });
+  }
+
+  // 加载分类下的文章列表到左侧目录
+  function loadCategoryArticles(categoryName) {
+    var childrenEl = document.querySelector('.cat-children[data-cat-children="' + categoryName + '"]');
+    if (!childrenEl) return;
+
+    // 如果已缓存，直接展开
+    if (catChildrenCache[categoryName]) {
+      childrenEl.innerHTML = catChildrenCache[categoryName];
+      childrenEl.classList.add('expanded');
+      initArticleSortable(childrenEl, categoryName);
+      return;
+    }
+
+    // 显示加载中
+    childrenEl.innerHTML = '<div class="cat-children-loading"><span class="mini-spinner"></span>加载中...</div>';
+    childrenEl.classList.add('expanded');
+
+    // 获取该分类全部文章（一次拉取较多）
+    var url = '{{ url_for("index.api_blogs") }}?page=1&per_page=50';
+    if (categoryName) {
+      url += '&category=' + encodeURIComponent(categoryName);
+    }
+
+    fetch(url)
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        var html = '';
+        if (data.blogs.length === 0) {
+          html = '<div class="cat-children-loading">暂无文章</div>';
+        } else {
+          data.blogs.forEach(function(blog) {
+            html += '<a href="' + blog.show_url + '" class="cat-article-item" data-id="' + blog.id + '">';
+            html += '<i class="article-icon fas fa-circle"></i>';
+            html += '<span class="article-title">' + escapeHtml(blog.title) + '</span>';
+            html += '</a>';
+          });
+          if (data.has_next) {
+            html += '<div class="cat-children-loading" style="color:#c2714f;font-style:italic;">还有更多文章...</div>';
+          }
+        }
+        catChildrenCache[categoryName] = html;
+        childrenEl.innerHTML = html;
+        // 初始化文章拖拽（仅登录状态）
+        initArticleSortable(childrenEl, categoryName);
+      })
+      .catch(function() {
+        childrenEl.innerHTML = '<div class="cat-children-loading">加载失败</div>';
+      });
+  }
+
+  categoryItems.forEach(function(item) {
+    item.addEventListener('click', function() {
+      var wasActive = this.classList.contains('active');
+      var clickedCategory = this.dataset.category;
+
+      // 如果再次点击已激活的分类（非"全部"），则收起并回到全部
+      if (wasActive && clickedCategory) {
+        collapseAllChildren();
+        categoryItems.forEach(function(t) { t.classList.remove('active'); });
+        categoryItems[0].classList.add('active');
+
+        currentCategory = '';
+        currentPage = 1;
+        hasMore = true;
+        blogList.innerHTML = '';
+        loadEnd.style.display = 'none';
+        emptyState.style.display = 'none';
+        filterHint.style.display = 'none';
+
+        loadBlogs();
+        return;
+      }
+
+      categoryItems.forEach(function(t) { t.classList.remove('active'); });
       this.classList.add('active');
 
-      currentCategory = this.dataset.category;
+      // 折叠所有子列表
+      collapseAllChildren();
+
+      // 展开当前分类的文章子列表
+      var myIcon = this.querySelector('.tree-icon');
+      if (myIcon && myIcon.classList.contains('fa-chevron-right')) {
+        myIcon.classList.add('rotated');
+      }
+
+      currentCategory = clickedCategory;
       currentPage = 1;
       hasMore = true;
       blogList.innerHTML = '';
@@ -1025,12 +1594,11 @@
       if (currentCategory) {
         filterHint.style.display = 'flex';
         filterName.textContent = currentCategory;
+        // 加载左侧文章目录
+        loadCategoryArticles(currentCategory);
       } else {
         filterHint.style.display = 'none';
       }
-
-      // 切换分类时重新计算导航栏位置
-      setTimeout(calcNavBarTop, 100);
 
       loadBlogs();
     });
@@ -1046,15 +1614,234 @@
     emptyState.style.display = 'none';
     filterHint.style.display = 'none';
 
-    categoryTags.forEach(function(t) { t.classList.remove('active'); });
-    categoryTags[0].classList.add('active');
+    collapseAllChildren();
+    categoryItems.forEach(function(t) { t.classList.remove('active'); });
+    categoryItems[0].classList.add('active');
 
-    setTimeout(calcNavBarTop, 100);
     loadBlogs();
   });
 
   // 初始加载
   loadBlogs();
+
+  // ===== 拖拽排序（仅登录用户） =====
+
+  function initArticleSortable(container, categoryName) {
+    if (!isAuthenticated || typeof Sortable === 'undefined') return;
+    if (!container || container.querySelector('.cat-children-loading:only-child')) return;
+
+    new Sortable(container, {
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      dragClass: 'sortable-drag',
+      chosenClass: 'sortable-chosen',
+      draggable: '.cat-article-item',
+      group: 'articles',  // 允许文章在分类之间拖动
+      onEnd: function(evt) {
+        var item = evt.item;
+        var fromContainer = evt.from;
+        var toContainer = evt.to;
+        var fromCategory = fromContainer.getAttribute('data-cat-children');
+        var toCategory = toContainer.getAttribute('data-cat-children');
+        var articleId = parseInt(item.getAttribute('data-id'));
+
+        if (fromCategory !== toCategory && toCategory) {
+          // 文章拖到了其他分类
+          var newOrder = Array.from(toContainer.querySelectorAll('.cat-article-item')).indexOf(item);
+          fetch('{{ url_for("myEdit.move_article_category") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              article_id: articleId,
+              new_category: toCategory,
+              sort_order: newOrder
+            })
+          }).then(function(res) { return res.json(); })
+            .then(function(data) {
+              if (data.success) {
+                // 清除缓存并刷新当前列表
+                delete catChildrenCache[fromCategory];
+                delete catChildrenCache[toCategory];
+                // 刷新中间文章列表
+                currentPage = 1;
+                hasMore = true;
+                blogList.innerHTML = '';
+                loadEnd.style.display = 'none';
+                loadBlogs();
+              }
+            });
+        } else {
+          // 同分类内排序
+          var ids = Array.from(fromContainer.querySelectorAll('.cat-article-item'))
+            .map(function(el) { return parseInt(el.getAttribute('data-id')); })
+            .filter(function(id) { return !isNaN(id); });
+
+          fetch('{{ url_for("myEdit.reorder_articles") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ article_ids: ids })
+          }).then(function(res) { return res.json(); })
+            .then(function(data) {
+              if (data.success) {
+                delete catChildrenCache[fromCategory];
+                // 刷新中间文章列表
+                currentPage = 1;
+                hasMore = true;
+                blogList.innerHTML = '';
+                loadEnd.style.display = 'none';
+                loadBlogs();
+              }
+            });
+        }
+      }
+    });
+  }
+
+  // 初始化分类拖拽
+  function initCategorySortable() {
+    if (!isAuthenticated || typeof Sortable === 'undefined') return;
+    var sortableList = document.getElementById('sortableCategoryList');
+    if (!sortableList) return;
+
+    new Sortable(sortableList, {
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      dragClass: 'sortable-drag',
+      chosenClass: 'sortable-chosen',
+      handle: '.cat-tree-item',
+      draggable: '.cat-tree-group',
+      onEnd: function() {
+        var order = Array.from(sortableList.querySelectorAll('.cat-tree-group'))
+          .map(function(el) { return el.getAttribute('data-cat-name'); });
+
+        fetch('{{ url_for("myEdit.reorder_categories") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order: order })
+        });
+      }
+    });
+  }
+
+  // 等 SortableJS 加载完成后初始化
+  function waitForSortable() {
+    if (typeof Sortable !== 'undefined') {
+      initCategorySortable();
+    } else {
+      setTimeout(waitForSortable, 100);
+    }
+  }
+  if (isAuthenticated) {
+    waitForSortable();
+  }
+})();
+
+// ===== 右侧栏：最近文章 + 日历 =====
+(function() {
+  var calendarActiveDates = [];
+  var currentCalYear, currentCalMonth;
+
+  function loadRecentAndCalendar() {
+    fetch('{{ url_for("index.api_recent_and_calendar") }}')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        renderRecentArticles(data.recent);
+        calendarActiveDates = data.active_dates || [];
+        var now = new Date();
+        currentCalYear = now.getFullYear();
+        currentCalMonth = now.getMonth();
+        renderCalendar(currentCalYear, currentCalMonth);
+      })
+      .catch(function() {
+        var el = document.getElementById('recentArticles');
+        if (el) el.innerHTML = '<div class="recent-loading">加载失败</div>';
+      });
+  }
+
+  function renderRecentArticles(articles) {
+    var el = document.getElementById('recentArticles');
+    if (!el) return;
+    if (!articles || articles.length === 0) {
+      el.innerHTML = '<div class="recent-loading">暂无文章</div>';
+      return;
+    }
+    var html = '';
+    articles.forEach(function(a) {
+      html += '<a href="' + a.show_url + '">';
+      html += '<i class="recent-icon fas fa-circle"></i>';
+      html += '<span class="recent-title">' + escapeHtmlSimple(a.title) + '</span>';
+      if (a.date) html += '<span class="recent-date">' + a.date.slice(5) + '</span>';
+      html += '</a>';
+    });
+    el.innerHTML = html;
+  }
+
+  function escapeHtmlSimple(text) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+  }
+
+  function renderCalendar(year, month) {
+    var el = document.getElementById('calendarWidget');
+    if (!el) return;
+
+    var today = new Date();
+    var firstDay = new Date(year, month, 1);
+    var lastDay = new Date(year, month + 1, 0);
+    var startWeekday = firstDay.getDay(); // 0=Sun
+    var daysInMonth = lastDay.getDate();
+
+    var monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+    var html = '<div class="calendar-header">';
+    html += '<button onclick="changeCalMonth(-1)"><i class="fas fa-chevron-left"></i></button>';
+    html += '<span class="cal-month">' + year + '年 ' + monthNames[month] + '</span>';
+    html += '<button onclick="changeCalMonth(1)"><i class="fas fa-chevron-right"></i></button>';
+    html += '</div>';
+
+    html += '<div class="calendar-grid">';
+    var weekdays = ['日','一','二','三','四','五','六'];
+    weekdays.forEach(function(w) {
+      html += '<span class="cal-weekday">' + w + '</span>';
+    });
+
+    // 填充前面空白
+    for (var i = 0; i < startWeekday; i++) {
+      html += '<span class="cal-day other-month"></span>';
+    }
+
+    // 填充日期
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var classes = 'cal-day';
+      var isToday = (year === today.getFullYear() && month === today.getMonth() && d === today.getDate());
+      var hasArticle = calendarActiveDates.indexOf(dateStr) !== -1;
+
+      if (isToday) classes += ' today';
+      if (hasArticle) classes += ' has-article';
+
+      html += '<span class="' + classes + '" data-date="' + dateStr + '">' + d + '</span>';
+    }
+
+    html += '</div>';
+    el.innerHTML = html;
+  }
+
+  // 全局方法供按钮调用
+  window.changeCalMonth = function(delta) {
+    currentCalMonth += delta;
+    if (currentCalMonth < 0) {
+      currentCalMonth = 11;
+      currentCalYear--;
+    } else if (currentCalMonth > 11) {
+      currentCalMonth = 0;
+      currentCalYear++;
+    }
+    renderCalendar(currentCalYear, currentCalMonth);
+  };
+
+  loadRecentAndCalendar();
 })();
 
 function toggleAllHidden(action) {

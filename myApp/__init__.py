@@ -78,3 +78,15 @@ app.register_blueprint(myBlog)
 app.register_blueprint(mySettings)
 app.register_blueprint(myComment)
 app.register_blueprint(mySearch)
+
+# 自动创建缺失的表和列
+with app.app_context():
+    db.create_all()
+    try:
+        with db.engine.begin() as conn:
+            result = conn.execute(db.text("PRAGMA table_info(blog)"))
+            columns = [row[1] for row in result]
+            if 'sort_order' not in columns:
+                conn.execute(db.text("ALTER TABLE blog ADD COLUMN sort_order INTEGER DEFAULT 0"))
+    except Exception:
+        pass
