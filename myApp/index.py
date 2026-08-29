@@ -1,7 +1,7 @@
 from flask import request, url_for, redirect, flash, render_template, Blueprint, make_response, jsonify
 from xml.sax.saxutils import escape as xml_escape
 from flask_login import current_user
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, case
 from myApp import db
 from myApp.user import Blog, CategoryOrder
 from datetime import datetime
@@ -116,8 +116,27 @@ def api_blogs():
         else:
             query = query.filter(Blog.category == category)
 
+    # 构建分类目录顺序映射（与左侧目录一致：sort_order 越小越靠前，未配置的排最后）
+    cat_order_map = {}
     try:
-        pagination = query.order_by(Blog.pinned.desc(), Blog.pin_weight.asc(), Blog.sort_order.asc(), Blog.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
+        cat_orders = CategoryOrder.query.all()
+        for co in cat_orders:
+            cat_order_map[co.name] = co.sort_order
+    except Exception:
+        pass  # 表可能还不存在
+
+    # 归一化分类名（NULL/空字符串视为 '未分类'），映射为目录排序值
+    if cat_order_map:
+        cat_name_expr = func.coalesce(func.nullif(Blog.category, ''), '未分类')
+        cat_order_expr = case(cat_order_map, value=cat_name_expr, else_=9999)
+        order_conditions = (Blog.pinned.desc(), Blog.pin_weight.asc(),
+                            cat_order_expr.asc(), Blog.sort_order.asc(), Blog.id.desc())
+    else:
+        order_conditions = (Blog.pinned.desc(), Blog.pin_weight.asc(),
+                            Blog.sort_order.asc(), Blog.id.desc())
+
+    try:
+        pagination = query.order_by(*order_conditions).paginate(page=page, per_page=per_page, error_out=False)
     except Exception:
         db.session.rollback()
         pagination = query.order_by(Blog.pinned.desc(), Blog.pin_weight.asc(), Blog.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
